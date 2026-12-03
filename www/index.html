@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080D1A" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <title>BIKIN Rumah — Kantor Online Muse</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="logo">🏠</div>
+    <div>
+      <h1>BIKIN <span>Rumah</span></h1>
+      <div class="sub">Kantor online Muse · Android</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="btn-login-help" aria-label="Cara login" title="Cara login">?</button>
+  </header>
+
+  <!-- ============ BERANDA ============ -->
+  <section class="screen active" id="screen-beranda">
+    <div class="hero">
+      <div class="mascot">🤖</div>
+      <div>
+        <h2>Selamat pagi, Bos!</h2>
+        <p>Kantor udah buka. Cek target hari ini, terus gas kerjaan tim.</p>
+        <div class="chip-row">
+          <span class="mini-chip" id="hero-counts">5 karyawan · 0 tugas selesai</span>
+          <span class="mini-chip" id="hero-reports">0 laporan</span>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="section-title">🎯 Target hari ini <span class="tag">REAL-TIME</span></h2>
+    <div id="targets"></div>
+
+    <h2 class="section-title">👥 Karyawan</h2>
+    <div id="employee-cards"></div>
+  </section>
+
+  <!-- ============ TUGAS ============ -->
+  <section class="screen" id="screen-tugas">
+    <h2 class="section-title">📋 Semua Tugas</h2>
+    <div id="all-tasks"></div>
+  </section>
+
+  <!-- ============ OBROLAN ============ -->
+  <section class="screen" id="screen-obrolan">
+    <h2 class="section-title">💬 Obrolan Kantor</h2>
+    <p class="hint-dark">Kirim sebagai Bos atau sebagai karyawan. Kalau Bos bertanya soal kerjaan, semua karyawan jawab otomatis dengan status tugasnya — balasan lokal, bukan jawaban Muse.</p>
+    <div class="chat-list" id="messages" style="margin-top:12px"></div>
+    <form class="chat-form" id="chat-form">
+      <select id="chat-sender" aria-label="Kirim sebagai"></select>
+      <input id="chat-input" type="text" placeholder="Tulis pesan…" autocomplete="off" />
+      <button class="send-btn" type="submit" aria-label="Kirim">➤</button>
+    </form>
+  </section>
+
+  <!-- ============ LAPORAN ============ -->
+  <section class="screen" id="screen-laporan">
+    <h2 class="section-title">📣 Laporan Khusus <span class="badge" id="report-badge">0</span></h2>
+    <p class="hint-dark">Laporan disetor oleh karyawan, Bos tinggal baca dan cek.</p>
+    <div id="reports" style="margin-top:12px"></div>
+  </section>
+
+  <!-- ============ KANTOR (denah + login) ============ -->
+  <section class="screen" id="screen-kantor">
+    <h2 class="section-title">🏢 Denah Kantor</h2>
+    <div class="room-grid">
+      <div class="room boss">👑 Kantor Bos<small>Meja besar Bos, di belakang.</small></div>
+      <div class="room private">🚪 Kantor Pribadi<small>Abi · Mala · Fakhira — sekat + pintu sendiri.</small></div>
+      <div class="room work">💻 Area Kerja<small>Mecca · Gema · karyawan baru.</small></div>
+      <div class="room lounge">🛋️ Ruang Santai<small>Sofa, bean bag, pantry kopi. Yang Istirahat nongkrong di sini.</small></div>
+      <div class="room meeting">📋 Ruang Meeting<small>Dinding kaca, meja panjang, whiteboard.</small></div>
+    </div>
+
+    <h2 class="section-title">🔐 Login Akun Muse</h2>
+    <div class="muse-webview-note">
+      <b>Cara login di HP:</b> klik karyawan di bawah, lalu <b>“Buka Muse (Login)”</b>.
+      Jendela login muse.ai kebuka <b>full-screen di dalam aplikasi</b> (bukan popup kecil, bukan Chrome).
+      Login sekali, sesi tersimpan di HP. Tiap karyawan punya profil WebView sendiri — lihat README untuk batasan jujurnya.
+    </div>
+    <div id="login-list"></div>
+
+    <h2 class="section-title">⚠️ Baca dulu</h2>
+    <div class="card warning-card">
+      <strong>BIKIN Rumah bukan produk resmi Meta / Muse.</strong>
+      <ul>
+        <li>Login hanya di halaman resmi muse.ai di dalam aplikasi. Aplikasi tidak pernah meminta, membaca, atau menyimpan password / OTP / cookie kamu.</li>
+        <li>Muse tidak punya API publik resmi — aplikasi ini tidak memanggil API Muse apa pun.</li>
+        <li>Belum ada upload otomatis ke Pinterest / Threads / YouTube / TikTok. Upload tetap manual.</li>
+        <li>Status “Terhubung” ditandai manual oleh Bos, bukan pengecekan login otomatis.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Cara login — langkah singkat</h3>
+      <ol class="steps">
+        <li>Klik karyawan → <strong>Buka Muse (Login)</strong>.</li>
+        <li>Login di halaman muse.ai dengan akun Muse karyawan itu (email Meta berbeda per karyawan).</li>
+        <li>Tutup jendela Muse-nya. Sesi tetap tersimpan di profil karyawan itu.</li>
+        <li>Klik <strong>“Saya sudah login”</strong> supaya status jadi Terhubung.</li>
+        <li>Logout: logout dari dalam halaman muse.ai, atau hapus data WebView karyawan itu (lihat README_ID.md).</li>
+      </ol>
+    </div>
+    <p class="hint-dark" style="text-align:center">BIKIN Rumah v0.1.0 · Android · Bukan produk resmi Meta / Muse</p>
+  </section>
+</div>
+
+<!-- Bottom navigation -->
+<nav class="bottom-nav" aria-label="Navigasi utama">
+  <div class="nav-inner">
+    <button class="nav-item active" data-screen="beranda"><span class="ic">🏠</span>Beranda</button>
+    <button class="nav-item" data-screen="tugas"><span class="ic">📋</span>Tugas</button>
+    <button class="nav-item" data-screen="obrolan"><span class="ic">💬</span>Obrolan</button>
+    <button class="nav-item" data-screen="laporan"><span class="ic">📣</span>Laporan<span class="nav-badge" id="nav-report-badge" hidden>0</span></button>
+    <button class="nav-item" data-screen="kantor"><span class="ic">🏢</span>Kantor</button>
+  </div>
+</nav>
+
+<button class="fab" id="fab" aria-label="Tambah">+</button>
+
+<!-- Bottom sheet -->
+<div class="sheet-backdrop" id="sheet-backdrop">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <h2 id="sheet-title">Tambah</h2>
+    <div id="sheet-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
