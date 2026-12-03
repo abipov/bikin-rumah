@@ -48,11 +48,11 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Setup JDK 17 (Temurin)
+      - name: Setup JDK 21 (Temurin)
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
