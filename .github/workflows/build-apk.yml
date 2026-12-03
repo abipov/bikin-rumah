@@ -1,0 +1,82 @@
+# BIKIN Rumah — build APK debug otomatis di cloud (GitHub Actions, GRATIS)
+#
+# Kenapa file ini ada:
+# Build APK di VM Linux Muse mentok (Gradle daemon tidak bisa komunikasi
+# dengan client di VM ini — lihat STATUS_VALIDASI.md). Jadi jalan paling
+# gampang untuk dapat APK tanpa instal Android Studio adalah build di
+# cloud GitHub: push project ini ke GitHub, workflow ini jalan sendiri,
+# APK-nya bisa di-download dari halaman Actions.
+#
+# Biaya: GitHub Actions gratis 2.000 menit/bulan untuk akun gratis.
+# Satu build debug APK ini kira-kira 5–10 menit. Jadi cukup untuk
+# puluhan build per bulan tanpa bayar.
+#
+# Cara pakai (sekali saja):
+#   1. Buat repo baru di GitHub (boleh private).
+#   2. Upload / push SEMUA isi folder bikin-rumah-android/ ke repo itu
+#      (pastikan folder android/ ikut ter-commit — .gitignore sudah
+#      diatur supaya android/ TIDAK di-ignore, hanya hasil build-nya).
+#   3. Buka tab "Actions" di repo → workflow "Build APK (BIKIN Rumah)"
+#      jalan otomatis setiap push ke branch main/master, atau klik
+#      "Run workflow" untuk jalanin manual.
+#   4. Tunggu sampai hijau (✓), lalu buka run-nya → bagian bawah
+#      "Artifacts" → download "bikin-rumah-debug-apk" (file .zip
+#      berisi app-debug.apk).
+#   5. Kirim APK ke HP dan instal (lihat README_ID.md §5).
+#
+# Yang TIDAK dilakukan workflow ini:
+# - Tidak mengakses akun Muse / Meta siapa pun, tidak menyimpan
+#   password, tidak mengupload data apa pun ke mana pun. Build hanya
+#   mengubah kode di repo ini menjadi file APK.
+
+name: Build APK (BIKIN Rumah)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependensi npm
+        run: npm ci
+
+      - name: Sync Capacitor ke project Android
+        run: npx cap sync android
+
+      - name: Install platform Android 35 + build-tools 35.0.0
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Build APK debug
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK hasil build
+        uses: actions/upload-artifact@v4
+        with:
+          name: bikin-rumah-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
