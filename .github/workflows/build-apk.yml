@@ -56,6 +56,13 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # PENTING (perbaikan 2026-12-04): setup-android@v3 default-nya
+          # menginstal paket "tools" yang sudah dihapus Google dari repo
+          # SDK (sdkmanager tools -> exit 1, build gagal di langkah ini).
+          # Hanya instal platform-tools; platform + build-tools diinstal
+          # di langkah berikut.
+          packages: platform-tools
 
       - name: Install dependensi npm
         run: npm ci
